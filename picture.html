@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>画一画</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        #app {
+            position: relative;
+            min-height: 100vh;
+        }
+
+        table {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-collapse: collapse;
+        }
+
+        tbody,
+        td,
+        tfoot,
+        th,
+        thead,
+        tr {
+            border-width: 1px;
+        }
+
+        td {
+            width: 15px;
+            height: 15px;
+        }
+
+        textarea {
+            position: absolute;
+            top: 130px;
+            right: 410px;
+            width: 350px;
+            height: 453px;
+            resize: none;
+            outline: none;
+            border-radius: 10px;
+            color: #ccc;
+        }
+
+        .btn-outline-primary {
+            position: absolute;
+            top: 530px;
+            right: 430px;
+        }
+
+        .btn-outline-success {
+            position: absolute;
+            top: 140px;
+            right: 430px;
+        }
+    </style>
+</head>
+
+<body>
+<div id="app">
+    <table>
+        <tr v-for="i in 40" :name="i">
+            <td v-for="i in 40" @click="changeBg($event)"></td>
+        </tr>
+    </table>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            xyArr: [],
+            pointStr: []
+        },
+        methods: {
+            changeBg(e) {
+                if (e.target.style.backgroundColor == "red") {
+                    e.target.style.backgroundColor = "#FFF";
+                } else {
+                    e.target.style.backgroundColor = "red";
+                }
+                this.xyArr.length = 0;
+                this.pointStr.length = 0;
+                trs = document.querySelectorAll("tr")
+                for (let i = 0; i < trs.length; i++) {
+                    tds = trs[i].querySelectorAll("td");
+                    for (let j = 0; j < tds.length; j++) {
+                        if (tds[j].style.backgroundColor == "red") {
+                            this.xyArr.push({
+                                "x": (j + 1),
+                                "y": tds[j].parentNode.getAttribute("name"),
+                                "bg": tds[j].style.backgroundColor
+                            })
+                        }
+                    }
+                }
+                this.xyArr.forEach(xyObj => {
+                    this.pointStr.push(JSON.stringify(xyObj));
+                });
+            },
+            readPoint() {
+                let jsonstr = '[' + this.pointStr + ']';
+                let obj = JSON.parse(jsonstr);
+                let trs = document.querySelectorAll("tr");
+                obj.forEach(df => {
+                    let tds = trs[df.y - 1].querySelectorAll("td");
+                    tds[df.x - 1].style.backgroundColor = "red";
+                })
+            },
+            copyPoint() {
+                point = document.querySelector("#point");
+                point.select();
+                document.execCommand("copy");
+            }
+        }
+    })
+</script>
+</body>
+
+</html>
